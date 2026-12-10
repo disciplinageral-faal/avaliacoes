@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analítico Multi-DG — FAAL</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style id="dynamicPageStyle"></style>
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #212529; }
+        .top-header { background: linear-gradient(135deg, #0b1b3a 0%, #1a3a6c 100%); color: #fff; padding: 20px 0; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+        .card-clean { border: none; border-radius: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.06); }
+        .badge-dg { background-color: #e8f0fe; color: #1a3a6c; border: 1px solid #b6d0fe; font-weight: 700; white-space: normal; text-align: left; }
+        .q-item-ok { border-left: 4px solid #198754; background: #f3fbf7; }
+        .q-item-err { border-left: 4px solid #dc3545; background: #fdf4f5; }
+        .login-box { max-width: 430px; margin: 70px auto; }
+
+        /* Estilos exclusivos de impressão */
+        #areaImpressao { display: none; }
+        @media print {
+            body { background: #fff !important; font-size: 10pt; color: #000 !important; margin: 0; padding: 0; }
+            .no-print, .modal, .modal-backdrop { display: none !important; }
+            #areaImpressao { display: block !important; width: 100%; }
+
+            /* Fichas individuais de respostas (Retrato) */
+            .ficha-aluno {
+                page-break-after: always;
+                break-after: page;
+                padding: 8px 0;
+            }
+            .ficha-aluno:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            .ficha-header {
+                border: 2px solid #0b1b3a;
+                border-radius: 6px;
+                padding: 10px 14px;
+                margin-bottom: 12px;
+                background: #f8f9fa !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .ficha-questao {
+                border: 1px solid #ced4da;
+                border-radius: 6px;
+                padding: 8px 12px;
+                margin-bottom: 8px;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .ficha-questao.ok {
+                border-left: 5px solid #198754 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .ficha-questao.err {
+                border-left: 5px solid #dc3545 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .assinatura-box {
+                margin-top: 26px;
+                display: flex;
+                justify-content: space-between;
+                gap: 30px;
+                page-break-inside: avoid;
+            }
+            .assinatura-linha {
+                flex: 1;
+                border-top: 1px solid #333;
+                text-align: center;
+                padding-top: 4px;
+                font-size: 9.5pt;
+            }
+
+            /* Relatório Docente Consolidado (Paisagem / Landscape) */
+            .relatorio-docente {
+                width: 100%;
+                font-size: 9pt;
+            }
+            .relatorio-docente-header {
+                border: 2px solid #0b1b3a;
+                border-radius: 6px;
+                padding: 10px 14px;
+                margin-bottom: 10px;
+                background: #f0f4fa !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .relatorio-kpis {
+                display: flex;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+            .relatorio-kpi-box {
+                flex: 1;
+                border: 1px solid #adb5bd;
+                border-radius: 5px;
+                padding: 6px 8px;
+                text-align: center;
+                background: #f8f9fa !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .tabela-docente {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 8.5pt;
+            }
+            .tabela-docente th {
+                background-color: #0b1b3a !important;
+                color: #fff !important;
+                border: 1px solid #0b1b3a;
+                padding: 6px 5px;
+                text-align: left;
+                font-weight: 700;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .tabela-docente td {
+                border: 1px solid #ced4da;
+                padding: 5px;
+                vertical-align: middle;
+            }
+            .tabela-docente tr:nth-child(even) td {
+                background-color: #f8f9fa !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .tabela-docente tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .tabela-docente tr.grupo-turma-row td {
+                background-color: #dbe7f8 !important;
+                color: #0b1b3a !important;
+                font-weight: 700;
+                font-size: 9pt;
+                padding: 6px 8px;
+                border-top: 2px solid #0b1b3a;
+                border-bottom: 1.5px solid #0b1b3a;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .pill-aprovado {
+                display: inline-block;
+                padding: 2px 6px;
+                border-radius: 4px;
+                background: #d1e7dd !important;
+                color: #0f5132 !important;
+                font-weight: bold;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .pill-reprovado {
+                display: inline-block;
+                padding: 2px 6px;
+                border-radius: 4px;
+                background: #f8d7da !important;
+                color: #842029 !important;
+                font-weight: bold;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .pill-alerta {
+                display: inline-block;
+                padding: 2px 6px;
+                border-radius: 4px;
+                background: #fff3cd !important;
+                color: #664d03 !important;
+                font-weight: bold;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <div class="top-header">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h4 class="mb-0 fw-bold"><i class="bi bi-bar-chart-line-fill me-2"></i>Dashboard de Resultados Multi-DG — FAAL</h4>
+                <small class="text-white-50">Análise de desempenho, visualização de respostas, fichas individuais e relatório docente</small>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="index.html" class="btn btn-outline-light btn-sm"><i class="bi bi-house-door me-1"></i>Portal</a>
+                <a href="admin.html" class="btn btn-outline-light btn-sm"><i class="bi bi-shield-lock me-1"></i>Admin</a>
+                <button id="btnSairDash" class="btn btn-warning btn-sm fw-bold d-none" onclick="sairDashboard()"><i class="bi bi-box-arrow-right me-1"></i>Sair</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA DE AUTENTICAÇÃO -->
+    <div class="container">
+        <div id="telaLoginDash" class="login-box">
+            <div class="card card-clean p-4">
+                <div class="text-center mb-3">
+                    <i class="bi bi-key-fill text-primary" style="font-size: 2.5rem;"></i>
+                    <h5 class="fw-bold mt-2">Acesso Restrito ao Docente</h5>
+                    <p class="text-muted small mb-0">Informe a senha de administrador para visualizar resultados, respostas e relatórios das turmas.</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Senha de Administrador</label>
+                    <input type="password" id="inputSenhaDash" class="form-control form-control-lg" placeholder="••••••••" onkeypress="if(event.key==='Enter') entrarDashboard()">
+                </div>
+                <button id="btnEntrarDash" class="btn btn-primary w-100 fw-bold py-2" onclick="entrarDashboard()">
+                    <i class="bi bi-unlock-fill me-1"></i> Acessar Dashboard
+                </button>
+                <div id="erroLoginDash" class="alert alert-danger mt-3 py-2 small d-none"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÁREA LOGADA DO DASHBOARD -->
+    <div id="areaDashboard" class="container my-4 d-none">
+
+        <!-- FILTROS E OPÇÕES DE IMPRESSÃO -->
+        <div class="card card-clean p-4 mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Disciplina Geral (DG)</label>
+                    <select id="filtroDG" class="form-select" onchange="atualizarFiltrosDependentes(); aplicarFiltros();">
+                        <option value="TODAS">Todas as DGs</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Turma</label>
+                    <select id="filtroTurma" class="form-select" onchange="aplicarFiltros()">
+                        <option value="TODAS">Todas as Turmas</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label small fw-bold">Avaliação / Exercício</label>
+                    <select id="filtroExercicio" class="form-select" onchange="aplicarFiltros()">
+                        <option value="TODOS">Todas as Avaliações</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="my-3">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="small text-muted">
+                    <i class="bi bi-info-circle me-1"></i>Selecione a DG, Turma e Avaliação acima para gerar os relatórios de impressão:
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button id="btnRelatorioDocente" class="btn btn-primary fw-bold" onclick="imprimirRelatorioDocente()" title="Gera a pauta consolidada em paisagem com todos os alunos, datas, RAs, notas, acertos, tempo e ocorrências">
+                        <i class="bi bi-table me-1"></i>Relatório Docente (Paisagem)
+                    </button>
+                    <button id="btnImprimirLote" class="btn btn-dark fw-bold" onclick="imprimirLoteFiltrado()" title="Imprime as provas completas de todos os alunos filtrados (1 folha por aluno)">
+                        <i class="bi bi-printer-fill me-1"></i>Imprimir Respostas da Turma (0)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="card card-clean p-3">
+                    <div class="small text-muted fw-bold">AVALIAÇÕES REALIZADAS</div>
+                    <div class="fs-3 fw-bold text-primary" id="kpiTotal">0</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card card-clean p-3">
+                    <div class="small text-muted fw-bold">MÉDIA GERAL</div>
+                    <div class="fs-3 fw-bold text-success" id="kpiMedia">0%</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card card-clean p-3">
+                    <div class="small text-muted fw-bold">APROVAÇÃO (≥ 60%)</div>
+                    <div class="fs-3 fw-bold text-info" id="kpiAprovacao">0%</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card card-clean p-3">
+                    <div class="small text-muted fw-bold">COM INFRAÇÕES</div>
+                    <div class="fs-3 fw-bold text-danger" id="kpiInfracoes">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABELA DE RESULTADOS -->
+        <div class="card card-clean p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h6 class="fw-bold mb-0">Resultados Registrados</h6>
+                    <small class="text-muted">Clique em <strong>Respostas</strong> para visualizar o gabarito comentado do aluno ou no ícone de impressora para a ficha individual.</small>
+                </div>
+                <input type="text" id="buscaAluno" class="form-control form-control-sm" style="max-width: 260px;" placeholder="Buscar por RA ou Nome..." oninput="aplicarFiltros()">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Data/Hora</th>
+                            <th>Disciplina Geral (DG)</th>
+                            <th>Avaliação</th>
+                            <th>RA</th>
+                            <th>Aluno</th>
+                            <th>Turma</th>
+                            <th>Acertos</th>
+                            <th>Nota</th>
+                            <th>Infrações</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyResultados">
+                        <tr><td colspan="10" class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Carregando resultados...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL DE VISUALIZAÇÃO INDIVIDUAL DAS RESPOSTAS -->
+<div class="modal fade no-print" id="modalDetalhesAluno" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0" id="modalTituloAluno">Respostas do Aluno</h5>
+                    <small class="text-white-50" id="modalSubtituloAluno"></small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body" id="modalCorpoRespostas"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary fw-bold" id="btnImprimirModal">
+                    <i class="bi bi-printer-fill me-1"></i>Imprimir Esta Avaliação
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTAINER OCULTO NA TELA QUE RECEBE AS FICHAS OU O RELATÓRIO DOCENTE PARA IMPRESSÃO -->
+<div id="areaImpressao"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB7gug2XFkg1akxdCIyLRD1DMf_N6oSznMBGmrViFAKn6oxCQgz7aOE3eGQX8pq1I9oQ/exec";
+
+const LISTA_DGS_PADRAO = [
+    "DG01 - Cultura, Contextos e Identidade Brasileira",
+    "DG02 - Comunicação e Informação",
+    "DG03 - Inovação, Tecnologia e Sociedade",
+    "DG04 - Sociedade Contemporânea e Desenvolvimento Sustentável",
+    "DG05 - Consumo, Estética e Cultura Midiática",
+    "DG06 - E-Commerce e Negócios Digitais",
+    "DG07 - Economia Criativa",
+    "DG08 - Ética, Cidadania e Responsabilidade Social"
+];
+
+const MAPA_DGS_SIGLA = {
+    "DG01": "DG01 - Cultura, Contextos e Identidade Brasileira",
+    "DG02": "DG02 - Comunicação e Informação",
+    "DG03": "DG03 - Inovação, Tecnologia e Sociedade",
+    "DG04": "DG04 - Sociedade Contemporânea e Desenvolvimento Sustentável",
+    "DG05": "DG05 - Consumo, Estética e Cultura Midiática",
+    "DG06": "DG06 - E-Commerce e Negócios Digitais",
+    "DG07": "DG07 - Economia Criativa",
+    "DG08": "DG08 - Ética, Cidadania e Responsabilidade Social"
+};
+
+let senhaAtual = sessionStorage.getItem("faal_admin_senha") || "";
+let todosResultados = [];
+let filtradosAtuais = [];
+let mapaQuestoes = {};
+let modalInstancia = null;
+
+function normalizarDG(dg) {
+    const raw = String(dg || "").trim();
+    if (!raw) return "";
+    if (raw.toUpperCase() === "TODAS") return "TODAS";
+    const upper = raw.toUpperCase();
+    if (MAPA_DGS_SIGLA[upper]) return MAPA_DGS_SIGLA[upper];
+    const m = upper.match(/^(DG0[1-8])\b/);
+    if (m && MAPA_DGS_SIGLA[m[1]]) return MAPA_DGS_SIGLA[m[1]];
+    return raw;
+}
+
+function escapeHtml(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+async function chamarJSONP(params) {
+    const url = new URL(SCRIPT_URL);
+    Object.keys(params).forEach(k => url.searchParams.set(k, params[k]));
+
+    // 1) Tenta primeiro via fetch() padrão (evita bloqueios de <script> externo no GitHub Pages)
+    try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 25000);
+        const resp = await fetch(url.toString(), {
+            method: "GET",
+            redirect: "follow",
+            cache: "no-store",
+            signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (resp.ok) {
+            const text = await resp.text();
+            const parsed = JSON.parse(text);
+            return parsed;
+        }
+    } catch (e) {
+        // Fallback automático para JSONP caso o ambiente exija
+    }
+
+    // 2) Fallback via JSONP
+    return new Promise((resolve, reject) => {
+        const cbName = "cb_faal_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const jsonpUrl = new URL(url.toString());
+        jsonpUrl.searchParams.set("callback", cbName);
+
+        const script = document.createElement("script");
+        const timeout = setTimeout(() => {
+            cleanup();
+            reject(new Error("Tempo limite excedido ao comunicar com o servidor."));
+        }, 25000);
+
+        function cleanup() {
+            clearTimeout(timeout);
+            delete window[cbName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (res) => {
+            cleanup();
+            resolve(res);
+        };
+
+        script.onerror = () => {
+            cleanup();
+            reject(new Error("Não foi possível conectar ao servidor de avaliações."));
+        };
+
+        script.src = jsonpUrl.toString();
+        document.body.appendChild(script);
+    });
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    modalInstancia = new bootstrap.Modal(document.getElementById("modalDetalhesAluno"));
+    if (senhaAtual) {
+        entrarDashboard(true);
+    }
+});
+
+async function entrarDashboard(silencioso = false) {
+    const input = document.getElementById("inputSenhaDash");
+    const erroBox = document.getElementById("erroLoginDash");
+    const btn = document.getElementById("btnEntrarDash");
+
+    if (!silencioso) {
+        senhaAtual = input.value.trim();
+    }
+    if (!senhaAtual) {
+        erroBox.textContent = "Digite a senha de administrador.";
+        erroBox.classList.remove("d-none");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verificando acesso...';
+    erroBox.classList.add("d-none");
+
+    try {
+        const res = await chamarJSONP({ acao: "dashboard", senha: senhaAtual });
+        if (res.status !== "ok") {
+            throw new Error(res.mensagem || "Senha inválida ou erro ao carregar dashboard.");
+        }
+
+        sessionStorage.setItem("faal_admin_senha", senhaAtual);
+        document.getElementById("telaLoginDash").classList.add("d-none");
+        document.getElementById("areaDashboard").classList.remove("d-none");
+        document.getElementById("btnSairDash").classList.remove("d-none");
+
+        mapaQuestoes = res.questoes || {};
+        todosResultados = (res.resultados || []).map((r, idx) => ({
+            ...r,
+            _idxOriginal: idx,
+            DG: normalizarDG(r.DG)
+        }));
+
+        const dgsSet = new Set(LISTA_DGS_PADRAO);
+        todosResultados.forEach(r => { if (r.DG) dgsSet.add(r.DG); });
+        const dgs = Array.from(dgsSet).sort();
+
+        const selDG = document.getElementById("filtroDG");
+        selDG.innerHTML = `<option value="TODAS">Todas as DGs</option>` +
+            dgs.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+
+        atualizarFiltrosDependentes();
+        aplicarFiltros();
+    } catch (err) {
+        sessionStorage.removeItem("faal_admin_senha");
+        senhaAtual = "";
+        erroBox.textContent = err.message;
+        erroBox.classList.remove("d-none");
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-unlock-fill me-1"></i> Acessar Dashboard';
+    }
+}
+
+function sairDashboard() {
+    sessionStorage.removeItem("faal_admin_senha");
+    senhaAtual = "";
+    location.reload();
+}
+
+function atualizarFiltrosDependentes() {
+    const dgSel = normalizarDG(document.getElementById("filtroDG").value);
+    const base = dgSel === "TODAS" ? todosResultados : todosResultados.filter(r => r.DG === dgSel);
+
+    const turmas = Array.from(new Set(base.map(r => String(r.Turma || "").trim()).filter(Boolean))).sort();
+    const exercicios = Array.from(new Set(base.map(r => getExercicioNome(r)).filter(Boolean))).sort();
+
+    document.getElementById("filtroTurma").innerHTML = `<option value="TODAS">Todas as Turmas</option>` +
+        turmas.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+
+    document.getElementById("filtroExercicio").innerHTML = `<option value="TODOS">Todas as Avaliações</option>` +
+        exercicios.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
+}
+
+function getDataHora(r) {
+    return r["Data / Hora"] || r["Data/Hora"] || "";
+}
+function getExercicioNome(r) {
+    return String(r["Exercício / Avaliação"] || r["Exercício"] || r.Exercicio || "").trim();
+}
+function getNomeAluno(r) {
+    return String(r["Nome do Aluno"] || r.Nome || "").trim();
+}
+function getInfracoesQtd(r) {
+    return parseInt(r["Infrações Registradas"] ?? r["Infrações"] ?? 0, 10) || 0;
+}
+function getLogInfracoes(r) {
+    return String(r["Log Detalhado de Infrações"] || r["Log Infrações"] || "Nenhuma infração").trim();
+}
+function getStatusConclusao(r) {
+    return String(r["Status de Conclusão"] || r["Status"] || "Concluído").trim();
+}
+function getTempoTotal(r) {
+    return String(r["Tempo Total (s)"] || r["Tempo (s)"] || "—").trim();
+}
+function getRespostasRaw(r) {
+    return String(r["Respostas do Aluno"] || r["Respostas"] || "").trim();
+}
+
+function formatarDataCell(val) {
+    if (!val) return "—";
+    const d = new Date(val);
+    if (!isNaN(d.getTime())) {
+        return d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    }
+    return String(val);
+}
+
+function formatarTempoMinSeg(segStr) {
+    const s = parseInt(segStr, 10);
+    if (isNaN(s)) return segStr || "—";
+    if (s < 60) return `${s}s`;
+    const m = Math.floor(s / 60);
+    const resto = s % 60;
+    return `${m}m ${String(resto).padStart(2, "0")}s`;
+}
+
+function aplicarFiltros() {
+    const dgSel = normalizarDG(document.getElementById("filtroDG").value);
+    const turmaSel = document.getElementById("filtroTurma").value;
+    const exSel = document.getElementById("filtroExercicio").value;
+    const busca = document.getElementById("buscaAluno").value.trim().toLowerCase();
+
+    const filtrados = todosResultados.filter(r => {
+        if (dgSel !== "TODAS" && r.DG !== dgSel) return false;
+        if (turmaSel !== "TODAS" && String(r.Turma || "").trim() !== turmaSel) return false;
+        const exNome = getExercicioNome(r);
+        if (exSel !== "TODOS" && exNome !== exSel) return false;
+        if (busca) {
+            const hay = `${r.RA || ""} ${getNomeAluno(r)}`.toLowerCase();
+            if (!hay.includes(busca)) return false;
+        }
+        return true;
+    });
+
+    filtradosAtuais = filtrados.slice().reverse();
+
+    const total = filtrados.length;
+    const somaNotas = filtrados.reduce((acc, r) => acc + (parseFloat(r["Nota (%)"]) || 0), 0);
+    const aprovados = filtrados.filter(r => (parseFloat(r["Nota (%)"]) || 0) >= 60).length;
+    const comInf = filtrados.filter(r => getInfracoesQtd(r) > 0).length;
+
+    document.getElementById("kpiTotal").textContent = total;
+    document.getElementById("kpiMedia").textContent = total ? `${(somaNotas / total).toFixed(1)}%` : "0%";
+    document.getElementById("kpiAprovacao").textContent = total ? `${Math.round((aprovados / total) * 100)}%` : "0%";
+    document.getElementById("kpiInfracoes").textContent = comInf;
+
+    const btnDocente = document.getElementById("btnRelatorioDocente");
+    const btnLote = document.getElementById("btnImprimirLote");
+    btnDocente.disabled = total === 0;
+    btnLote.disabled = total === 0;
+    btnLote.innerHTML = `<i class="bi bi-printer-fill me-1"></i>Imprimir Respostas da Turma (${total})`;
+
+    const tbody = document.getElementById("tbodyResultados");
+    if (total === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-4">Nenhum resultado encontrado para os filtros aplicados.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtradosAtuais.map((r, pos) => {
+        const nota = parseFloat(r["Nota (%)"]) || 0;
+        const inf = getInfracoesQtd(r);
+        const exNome = getExercicioNome(r);
+        const nomeAluno = getNomeAluno(r);
+        return `
+            <tr>
+                <td class="small text-nowrap">${escapeHtml(formatarDataCell(getDataHora(r)))}</td>
+                <td><span class="badge badge-dg">${escapeHtml(r.DG)}</span></td>
+                <td class="small">${escapeHtml(exNome)}</td>
+                <td class="fw-bold text-nowrap">${escapeHtml(r.RA)}</td>
+                <td>${escapeHtml(nomeAluno)}</td>
+                <td class="small">${escapeHtml(r.Turma)}</td>
+                <td class="text-nowrap">${escapeHtml(r.Acertos)}/${escapeHtml(r["Total Questões"])}</td>
+                <td><span class="badge ${nota >= 60 ? 'bg-success' : 'bg-danger'}">${nota}%</span></td>
+                <td><span class="badge ${inf > 0 ? 'bg-warning text-dark' : 'bg-light text-muted'}">${inf}</span></td>
+                <td class="text-end text-nowrap">
+                    <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalDetalhes(${pos})" title="Visualizar questões e respostas do aluno">
+                        <i class="bi bi-eye-fill me-1"></i>Respostas
+                    </button>
+                    <button class="btn btn-sm btn-outline-dark" onclick="imprimirIndividual(${pos})" title="Imprimir avaliação deste aluno">
+                        <i class="bi bi-printer-fill"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function definirOrientacaoImpressao(orientacao) {
+    const styleEl = document.getElementById("dynamicPageStyle");
+    if (orientacao === "landscape") {
+        styleEl.textContent = `@page { size: A4 landscape; margin: 10mm; }`;
+    } else {
+        styleEl.textContent = `@page { size: A4 portrait; margin: 12mm; }`;
+    }
+}
+
+function parsearRespostasAluno(registro) {
+    const raw = getRespostasRaw(registro);
+    if (!raw) return [];
+
+    return raw.split(",").map(item => item.trim()).filter(Boolean).map((token, idx) => {
+        const colonIdx = token.indexOf(":");
+        let qId = token;
+        let statusRaw = "";
+        if (colonIdx !== -1) {
+            qId = token.slice(0, colonIdx).trim();
+            statusRaw = token.slice(colonIdx + 1).trim();
+        }
+        const acertou = statusRaw.toUpperCase().startsWith("OK");
+        const qInfo = mapaQuestoes[`${registro.DG}|${qId}`] || mapaQuestoes[qId] || null;
+
+        return {
+            numero: idx + 1,
+            id: qId,
+            acertou: acertou,
+            statusTexto: acertou ? "Acertou" : "Errou",
+            detalheExtra: statusRaw.replace(/^(OK|X)\s*/i, "").trim(),
+            questao: qInfo
+        };
+    });
+}
+
+function abrirModalDetalhes(pos) {
+    const r = filtradosAtuais[pos];
+    if (!r) return;
+
+    const nome = getNomeAluno(r);
+    const nota = parseFloat(r["Nota (%)"]) || 0;
+    const itens = parsearRespostasAluno(r);
+
+    document.getElementById("modalTituloAluno").textContent = `${nome} (RA: ${r.RA})`;
+    document.getElementById("modalSubtituloAluno").textContent =
+        `${r.DG} • ${getExercicioNome(r)} • Turma: ${r.Turma} • Nota: ${nota}% (${r.Acertos}/${r["Total Questões"]})`;
+
+    let html = `
+        <div class="row g-2 mb-3 small">
+            <div class="col-md-4"><div class="p-2 bg-light rounded"><strong>Data/Hora:</strong> ${escapeHtml(formatarDataCell(getDataHora(r)))}</div></div>
+            <div class="col-md-4"><div class="p-2 bg-light rounded"><strong>Tempo Total:</strong> ${escapeHtml(formatarTempoMinSeg(getTempoTotal(r)))}</div></div>
+            <div class="col-md-4"><div class="p-2 bg-light rounded"><strong>Infrações:</strong> ${getInfracoesQtd(r)}</div></div>
+            <div class="col-12"><div class="p-2 bg-light rounded"><strong>Status de Conclusão:</strong> ${escapeHtml(getStatusConclusao(r))}</div></div>
+            ${getInfracoesQtd(r) > 0 ? `<div class="col-12"><div class="p-2 bg-warning-subtle border border-warning rounded"><strong>Log de Infrações:</strong> ${escapeHtml(getLogInfracoes(r))}</div></div>` : ""}
+        </div>
+        <h6 class="fw-bold mb-3">Detalhamento por Questão Sorteada (${itens.length} questões):</h6>
+    `;
+
+    if (itens.length === 0) {
+        html += `<div class="alert alert-warning">Nenhum registro detalhado de respostas encontrado para esta tentativa.</div>`;
+    } else {
+        html += itens.map(it => {
+            const q = it.questao;
+            const classe = it.acertou ? "q-item-ok" : "q-item-err";
+            const badge = it.acertou
+                ? `<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Acertou</span>`
+                : `<span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Errou</span>`;
+
+            return `
+                <div class="p-3 mb-2 rounded border ${classe}">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold text-dark">Questão ${it.numero} <span class="badge bg-secondary ms-1">${escapeHtml(it.id)}</span></span>
+                        ${badge}
+                    </div>
+                    <div class="mb-2">${q ? escapeHtml(q.enunciado) : '<em class="text-muted">Enunciado não localizado no banco atual.</em>'}</div>
+                    ${q && q.correta ? `<div class="small text-success fw-semibold"><i class="bi bi-check2-all me-1"></i>Gabarito Oficial: ${escapeHtml(q.correta)}</div>` : ""}
+                    ${it.detalheExtra ? `<div class="small text-muted mt-1">Registro do aluno: ${escapeHtml(it.detalheExtra)}</div>` : ""}
+                </div>
+            `;
+        }).join("");
+    }
+
+    document.getElementById("modalCorpoRespostas").innerHTML = html;
+    document.getElementById("btnImprimirModal").onclick = () => imprimirRegistros([r]);
+    modalInstancia.show();
+}
+
+// ============================================================================
+// IMPRESSÃO 1: FICHA INDIVIDUAL / LOTE DE RESPOSTAS DO ALUNO (RETRATO)
+// ============================================================================
+function gerarHtmlFichaImpressao(r) {
+    const nome = getNomeAluno(r);
+    const nota = parseFloat(r["Nota (%)"]) || 0;
+    const itens = parsearRespostasAluno(r);
+    const inf = getInfracoesQtd(r);
+
+    const questoesHtml = itens.map(it => {
+        const q = it.questao;
+        return `
+            <div class="ficha-questao ${it.acertou ? 'ok' : 'err'}">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:4px;">
+                    <span>Questão ${it.numero} (${escapeHtml(it.id)})</span>
+                    <span>${it.acertou ? '✔ ACERTOU' : '✘ ERROU'}</span>
+                </div>
+                <div style="margin-bottom:4px;">${q ? escapeHtml(q.enunciado) : '<em>Questão não localizada no banco.</em>'}</div>
+                ${q && q.correta ? `<div style="font-size:9.5pt; color:#14532d;"><strong>Gabarito Oficial:</strong> ${escapeHtml(q.correta)}</div>` : ''}
+                ${it.detalheExtra ? `<div style="font-size:9.5pt; color:#333;"><strong>Resposta Registrada:</strong> ${escapeHtml(it.detalheExtra)}</div>` : ''}
+            </div>
+        `;
+    }).join("");
+
+    return `
+        <div class="ficha-aluno">
+            <div class="ficha-header">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ccc; padding-bottom:6px; margin-bottom:8px;">
+                    <div>
+                        <strong style="font-size:13pt; color:#0b1b3a;">FAAL — Registro Individual de Avaliação</strong><br>
+                        <span style="font-size:10pt;">${escapeHtml(r.DG)}</span>
+                    </div>
+                    <div style="text-align:right; font-size:10pt;">
+                        <strong>Nota: ${nota}%</strong> (${escapeHtml(r.Acertos)}/${escapeHtml(r["Total Questões"])} acertos)<br>
+                        <span>Data: ${escapeHtml(formatarDataCell(getDataHora(r)))}</span>
+                    </div>
+                </div>
+                <div style="font-size:10pt; line-height:1.5;">
+                    <strong>Avaliação:</strong> ${escapeHtml(getExercicioNome(r))}<br>
+                    <strong>Aluno:</strong> ${escapeHtml(nome)} &nbsp;|&nbsp; <strong>RA:</strong> ${escapeHtml(r.RA)} &nbsp;|&nbsp; <strong>Turma:</strong> ${escapeHtml(r.Turma)}<br>
+                    <strong>Status:</strong> ${escapeHtml(getStatusConclusao(r))} &nbsp;|&nbsp; <strong>Tempo:</strong> ${escapeHtml(formatarTempoMinSeg(getTempoTotal(r)))} &nbsp;|&nbsp; <strong>Infrações:</strong> ${inf}
+                    ${inf > 0 ? `<br><strong>Ocorrências:</strong> ${escapeHtml(getLogInfracoes(r))}` : ''}
+                </div>
+            </div>
+
+            ${questoesHtml || '<p>Sem detalhamento de questões registrado.</p>'}
+
+            <div class="assinatura-box">
+                <div class="assinatura-linha">Assinatura do(a) Aluno(a)<br>${escapeHtml(nome)} (RA: ${escapeHtml(r.RA)})</div>
+                <div class="assinatura-linha">Assinatura do(a) Professor(a) Responsável</div>
+            </div>
+        </div>
+    `;
+}
+
+function imprimirRegistros(lista) {
+    if (!lista || lista.length === 0) {
+        alert("Nenhuma avaliação selecionada para impressão.");
+        return;
+    }
+    definirOrientacaoImpressao("portrait");
+    const area = document.getElementById("areaImpressao");
+    area.innerHTML = lista.map(r => gerarHtmlFichaImpressao(r)).join("");
+    setTimeout(() => window.print(), 150);
+}
+
+function imprimirIndividual(pos) {
+    const r = filtradosAtuais[pos];
+    if (r) imprimirRegistros([r]);
+}
+
+function imprimirLoteFiltrado() {
+    if (filtradosAtuais.length === 0) return;
+    const turmaSel = document.getElementById("filtroTurma").value;
+    const msg = turmaSel === "TODAS"
+        ? `Deseja imprimir as provas completas de todos os ${filtradosAtuais.length} registros listados (1 folha por aluno)?`
+        : `Deseja imprimir as provas completas dos ${filtradosAtuais.length} alunos da turma "${turmaSel}" (1 folha por aluno)?`;
+    if (!confirm(msg)) return;
+
+    const ordenadosPorNome = filtradosAtuais.slice().sort((a, b) =>
+        getNomeAluno(a).localeCompare(getNomeAluno(b), "pt-BR")
+    );
+    imprimirRegistros(ordenadosPorNome);
+}
+
+// ============================================================================
+// IMPRESSÃO 2: RELATÓRIO CONSOLIDADO PARA O DOCENTE (PAISAGEM / LANDSCAPE)
+// ============================================================================
+function imprimirRelatorioDocente() {
+    if (filtradosAtuais.length === 0) {
+        alert("Nenhum registro encontrado para gerar o relatório.");
+        return;
+    }
+
+    const dgSel = document.getElementById("filtroDG").value;
+    const turmaSel = document.getElementById("filtroTurma").value;
+    const exSel = document.getElementById("filtroExercicio").value;
+    const filtradoPorTurma = turmaSel !== "TODAS";
+
+    // Ordena alfabeticamente por Turma, depois por Nome do Aluno e depois por Avaliação
+    const ordenados = filtradosAtuais.slice().sort((a, b) => {
+        const cmpTurma = String(a.Turma || "").localeCompare(String(b.Turma || ""), "pt-BR");
+        if (cmpTurma !== 0) return cmpTurma;
+        const cmpNome = getNomeAluno(a).localeCompare(getNomeAluno(b), "pt-BR");
+        if (cmpNome !== 0) return cmpNome;
+        return getExercicioNome(a).localeCompare(getExercicioNome(b), "pt-BR");
+    });
+
+    const total = ordenados.length;
+    const notas = ordenados.map(r => parseFloat(r["Nota (%)"]) || 0);
+    const somaNotas = notas.reduce((acc, n) => acc + n, 0);
+    const media = total ? (somaNotas / total).toFixed(1) : "0.0";
+    const maiorNota = total ? Math.max(...notas) : 0;
+    const menorNota = total ? Math.min(...notas) : 0;
+    const aprovados = notas.filter(n => n >= 60).length;
+    const taxaAprov = total ? Math.round((aprovados / total) * 100) : 0;
+    const comInfracoes = ordenados.filter(r => getInfracoesQtd(r) > 0).length;
+
+    const emitidoEm = new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+
+    // Contagem de alunos por turma para exibir no cabeçalho de cada grupo
+    const contagemPorTurma = {};
+    const somaNotasPorTurma = {};
+    ordenados.forEach(r => {
+        const t = String(r.Turma || "Sem Turma").trim() || "Sem Turma";
+        contagemPorTurma[t] = (contagemPorTurma[t] || 0) + 1;
+        somaNotasPorTurma[t] = (somaNotasPorTurma[t] || 0) + (parseFloat(r["Nota (%)"]) || 0);
+    });
+
+    let turmaAnterior = null;
+    let contadorNaTurma = 0;
+
+    const linhasHtml = ordenados.map((r, i) => {
+        const turmaAtual = String(r.Turma || "Sem Turma").trim() || "Sem Turma";
+        let cabecalhoGrupoHtml = "";
+
+        // Quando NÃO filtrou por turma específica, agrupa por turma e insere cabeçalho da turma
+        if (!filtradoPorTurma && turmaAtual !== turmaAnterior) {
+            turmaAnterior = turmaAtual;
+            contadorNaTurma = 0;
+            const qtdTurma = contagemPorTurma[turmaAtual] || 0;
+            const mediaTurma = qtdTurma ? (somaNotasPorTurma[turmaAtual] / qtdTurma).toFixed(1) : "0.0";
+            cabecalhoGrupoHtml = `
+                <tr class="grupo-turma-row">
+                    <td colspan="10">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span>TURMA: ${escapeHtml(turmaAtual)}</span>
+                            <span style="font-size:8.2pt; font-weight:600;">${qtdTurma} registro(s) • Média da turma: ${mediaTurma}% (${(parseFloat(mediaTurma)/10).toFixed(1).replace(".", ",")})</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        contadorNaTurma++;
+        const numeroLinha = filtradoPorTurma ? (i + 1) : contadorNaTurma;
+
+        const nota = parseFloat(r["Nota (%)"]) || 0;
+        const notaDecimal = (nota / 10).toFixed(1).replace(".", ",");
+        const inf = getInfracoesQtd(r);
+        const statusConc = getStatusConclusao(r);
+        const encerradaAuto = statusConc.toLowerCase().includes("automaticamente") || statusConc.toLowerCase().includes("segurança");
+
+        let situacaoHtml = nota >= 60
+            ? `<span class="pill-aprovado">Atingiu (≥60%)</span>`
+            : `<span class="pill-reprovado">Abaixo (&lt;60%)</span>`;
+
+        if (encerradaAuto) {
+            situacaoHtml += ` <span class="pill-alerta">Bloq. Foco</span>`;
+        }
+
+        return `
+            ${cabecalhoGrupoHtml}
+            <tr>
+                <td style="text-align:center; font-weight:bold;">${numeroLinha}</td>
+                <td style="white-space:nowrap;">${escapeHtml(formatarDataCell(getDataHora(r)))}</td>
+                <td style="font-weight:bold; white-space:nowrap;">${escapeHtml(r.RA)}</td>
+                <td style="font-weight:600;">${escapeHtml(getNomeAluno(r))}</td>
+                <td>${escapeHtml(getExercicioNome(r))}</td>
+                <td style="text-align:center; white-space:nowrap;">${escapeHtml(r.Acertos)}/${escapeHtml(r["Total Questões"])}</td>
+                <td style="text-align:center; font-weight:bold; white-space:nowrap;">${nota}% (${notaDecimal})</td>
+                <td style="text-align:center; white-space:nowrap;">${escapeHtml(formatarTempoMinSeg(getTempoTotal(r)))}</td>
+                <td style="text-align:center; font-weight:${inf > 0 ? 'bold' : 'normal'}; color:${inf > 0 ? '#b02a37' : '#333'};">${inf}</td>
+                <td>${situacaoHtml}</td>
+            </tr>
+        `;
+    }).join("");
+
+    const tituloTurmaHeader = filtradoPorTurma
+        ? `Turma: ${escapeHtml(turmaSel)}`
+        : `Todas as Turmas (Agrupado por Turma)`;
+
+    const htmlRelatorio = `
+        <div class="relatorio-docente">
+            <div class="relatorio-docente-header">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div>
+                        <div style="font-size:13pt; font-weight:bold; color:#0b1b3a;">
+                            FAAL — Relatório Docente de Avaliações • ${tituloTurmaHeader}
+                        </div>
+                        <div style="font-size:9.5pt; margin-top:2px;">
+                            <strong>Disciplina Geral (DG):</strong> ${escapeHtml(dgSel === "TODAS" ? "Todas as Disciplinas Gerais" : dgSel)}
+                        </div>
+                        <div style="font-size:9.5pt;">
+                            <strong>Turma:</strong> ${escapeHtml(turmaSel === "TODAS" ? "Todas as Turmas (Agrupado)" : turmaSel)} &nbsp;|&nbsp;
+                            <strong>Avaliação:</strong> ${escapeHtml(exSel === "TODOS" ? "Todas as Avaliações" : exSel)}
+                        </div>
+                    </div>
+                    <div style="text-align:right; font-size:9pt;">
+                        <strong>Emissão:</strong> ${escapeHtml(emitidoEm)}<br>
+                        <strong>Total de Registros:</strong> ${total} aluno(s)
+                    </div>
+                </div>
+            </div>
+
+            <div class="relatorio-kpis">
+                <div class="relatorio-kpi-box">
+                    <div style="font-size:7.5pt; color:#555; font-weight:bold;">AVALIAÇÕES</div>
+                    <div style="font-size:12pt; font-weight:bold; color:#0b1b3a;">${total}</div>
+                </div>
+                <div class="relatorio-kpi-box">
+                    <div style="font-size:7.5pt; color:#555; font-weight:bold;">MÉDIA GERAL</div>
+                    <div style="font-size:12pt; font-weight:bold; color:#198754;">${media}% (${(parseFloat(media)/10).toFixed(1).replace(".", ",")})</div>
+                </div>
+                <div class="relatorio-kpi-box">
+                    <div style="font-size:7.5pt; color:#555; font-weight:bold;">APROVAÇÃO (≥60%)</div>
+                    <div style="font-size:12pt; font-weight:bold; color:#0d6efd;">${aprovados}/${total} (${taxaAprov}%)</div>
+                </div>
+                <div class="relatorio-kpi-box">
+                    <div style="font-size:7.5pt; color:#555; font-weight:bold;">MAIOR / MENOR NOTA</div>
+                    <div style="font-size:12pt; font-weight:bold;">${maiorNota}% / ${menorNota}%</div>
+                </div>
+                <div class="relatorio-kpi-box">
+                    <div style="font-size:7.5pt; color:#555; font-weight:bold;">COM INFRAÇÕES</div>
+                    <div style="font-size:12pt; font-weight:bold; color:#dc3545;">${comInfracoes}</div>
+                </div>
+            </div>
+
+            <table class="tabela-docente">
+                <thead>
+                    <tr>
+                        <th style="width:28px; text-align:center;">#</th>
+                        <th style="width:98px;">Data / Hora</th>
+                        <th style="width:76px;">RA</th>
+                        <th>Nome Completo do Aluno</th>
+                        <th>Avaliação / Módulo</th>
+                        <th style="width:60px; text-align:center;">Acertos</th>
+                        <th style="width:84px; text-align:center;">Nota (0-10)</th>
+                        <th style="width:64px; text-align:center;">Tempo</th>
+                        <th style="width:52px; text-align:center;">Infr.</th>
+                        <th style="width:130px;">Situação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${linhasHtml}
+                </tbody>
+            </table>
+
+            <div class="assinatura-box" style="margin-top:22px;">
+                <div class="assinatura-linha">Assinatura do(a) Docente Responsável</div>
+                <div class="assinatura-linha">Coordenação Acadêmica — FAAL</div>
+            </div>
+        </div>
+    `;
+
+    definirOrientacaoImpressao("landscape");
+    const area = document.getElementById("areaImpressao");
+    area.innerHTML = htmlRelatorio;
+    setTimeout(() => window.print(), 150);
+}
+</script>
+</body>
+</html>
